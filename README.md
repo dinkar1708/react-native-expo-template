@@ -10,6 +10,20 @@ screens, flavors and test journeys.
 - Three flavors: `dev`, `mock` (offline data) and `prod`
 - Jest tests, native UI tests (UI Automator, XCUITest) in CI, Maestro and Appium journeys
 
+
+iOS
+<img width="300"  alt="signedInUserCanSearchRepositories" src="https://github.com/user-attachments/assets/a484cb40-a15a-4ed2-8f66-ac7ac060356f" />
+<img width="300"  alt="nativeModuleSampleReturnsAResult" src="https://github.com/user-attachments/assets/9dab3ee5-f753-4bbc-b21f-9b3cc4747148" />
+<img width="300"  alt="nativeModuleSampleReturnsAResult-after-guest-tap" src="https://github.com/user-attachments/assets/3881e154-2f14-4425-b660-fa430d3117e9" />
+<img width="300"  alt="guestCanOpenTheDashboard" src="https://github.com/user-attachments/assets/fdc0f24f-cc4c-4a55-add3-e32ed8bc5a35" />
+<img width="300" alt="guestCanOpenTheDashboard-after-guest-tap" src="https://github.com/user-attachments/assets/1d3e2fd3-4710-4665-8f46-74d20c4a6ed5" />
+
+andoid
+<img width="300"  alt="signedInUserCanSearchRepositories" src="https://github.com/user-attachments/assets/9aa294e7-01c9-4529-9472-b8cc100f22ec" />
+<img width="300"  alt="nativeModuleSampleReturnsAResult" src="https://github.com/user-attachments/assets/fa9f7e31-d477-48e8-8b31-24761a750a95" />
+
+<img width="300"  alt="guestCanOpenTheDashboard" src="https://github.com/user-attachments/assets/c217933f-2e1c-487e-bba9-af2088338c3f" />
+
 ## Quick start
 
 ```bash
