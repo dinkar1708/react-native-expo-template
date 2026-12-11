@@ -1,0 +1,45 @@
+# Spec ID: guest_onboarding
+# Doc: docs/journeys/01-guest-onboarding.md
+# Appium: TestGuestOnboardingJourney::test_guest_user_sees_home_dashboard
+appId: com.example.rnexpotemplate.dev
+---
+- launchApp:
+    clearState: true
+
+# Step 1: wait for the login screen
+- extendedWaitUntil:
+    visible: 'Welcome Back!'
+    timeout: 20000
+
+# Scroll down to reveal the guest button
+- scrollUntilVisible:
+    element:
+      id: 'login_guest'
+    direction: DOWN
+    timeout: 10000
+
+# Step 2: continue as guest
+- tapOn:
+    id: 'login_guest'
+
+# Step 3: wait for the home screen
+- extendedWaitUntil:
+    visible:
+      id: 'home_welcome_card'
+    timeout: 15000
+
+# Verify (doc checklist)
+- assertVisible:
+    id: 'home_welcome_card'
+- assertVisible:
+    id: 'home_welcome_subtitle'
+- assertVisible:
+    id: 'home_features_header'
+- assertVisible:
+    id: 'home_feature_api_integration'
+- assertVisible:
+    id: 'home_feature_search_filter'
+- assertVisible:
+    id: 'home_feature_state_management'
+- assertVisible:
+    id: 'home_feature_expo_router_navigation'

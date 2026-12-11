@@ -1,0 +1,7 @@
+appId: com.example.rnexpotemplate.dev
+---
+# Back on the Explore tab, after returning from a detail screen.
+- extendedWaitUntil:
+    visible:
+      id: 'explore_discover_header'
+    timeout: 10000

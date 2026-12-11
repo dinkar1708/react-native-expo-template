@@ -1,0 +1,56 @@
+name: Expo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Create environment files
+        # TODO: Replace the dummy values with GitHub Secrets.
+        # Add DEV_API_KEY, PROD_API_KEY and MAPS_API_KEY to the repository secrets,
+        # then use: ${{ secrets.DEV_API_KEY }}
+        run: |
+          cat > .env.dev <<EOF
+          API_BASE_URL=https://api.github.com/
+          API_KEY=dummy_dev_api_key_for_ci
+          ENVIRONMENT=dev
+          GOOGLE_MAPS_API_KEY=dummy_dev_maps_key_for_ci
+          EOF
+          cat > .env.prod <<EOF
+          API_BASE_URL=https://api.github.com/
+          API_KEY=dummy_prod_api_key_for_ci
+          ENVIRONMENT=prod
+          GOOGLE_MAPS_API_KEY=dummy_prod_maps_key_for_ci
+          EOF
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check the Expo config for every variant
+        run: |
+          APP_VARIANT=dev npx expo config --type public > /dev/null
+          APP_VARIANT=mock npx expo config --type public > /dev/null
+          APP_VARIANT=prod npx expo config --type public > /dev/null
+
+      - name: Run tests
+        run: npm test -- --ci

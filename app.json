@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "RN Expo Template",
+    "slug": "rn-expo-template",
+    "version": "1.0.0",
+    "scheme": "rnexpotemplate",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.example.rnexpotemplate"
+    },
+    "android": {
+      "package": "com.example.rnexpotemplate",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#E23744"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#667eea"
+        }
+      ]
+    ]
+  }
+}

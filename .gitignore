@@ -1,0 +1,72 @@
+# Dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Generated native projects (Continuous Native Generation: run `npx expo prebuild`)
+/android
+/ios
+
+# Native build output
+*.apk
+*.aab
+*.ipa
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Environment files (copy .env.example)
+.env
+.env.*
+!.env.example
+
+# Debug logs and dumps
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+*.hprof
+.metro-health-check*
+
+# Local machine settings
+local.properties
+.kotlin/
+xcuserdata/
+*.xcresult
+
+# macOS / Windows / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+
+# Testing
+coverage/
+maestro/screenshots/output/
+maestro/.maestro/
+appium/.venv/
+appium/.pytest_cache/
+appium/**/__pycache__/
+appium/**/*.py[cod]
+appium/reports/
+appium/*.log
+
+# TypeScript
+*.tsbuildinfo
+
+# Gradle output inside local modules
+modules/*/android/build/
+modules/*/android/.gradle/
+modules/*/ios/build/
+
+# UI test output (screenshots and results)
+ui-test-output/

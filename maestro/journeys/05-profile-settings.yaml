@@ -1,0 +1,34 @@
+# Spec ID: profile_settings
+# Doc: docs/journeys/05-profile-settings.md
+# Appium: TestProfileAndSettingsJourney::test_guest_reviews_profile_and_settings
+appId: com.example.rnexpotemplate.dev
+---
+- runFlow: ../subflows/launch_and_login_as_guest.yaml
+
+# Part A: Settings from the Home header
+- assertVisible:
+    id: 'home_welcome_card'
+- tapOn:
+    id: 'header_settings'
+- assertVisible:
+    id: 'settings_appearance_header'
+- back
+- runFlow: ../subflows/return_to_home_dashboard.yaml
+
+# Part B: review the profile
+- tapOn:
+    id: 'tab_profile'
+- extendedWaitUntil:
+    visible:
+      id: 'profile_account_header'
+    timeout: 10000
+- assertVisible:
+    id: 'profile_edit_profile'
+- assertVisible:
+    id: 'profile_logout'
+
+# Part C: Settings from the Profile menu
+- tapOn:
+    id: 'profile_settings'
+- assertVisible:
+    id: 'settings_appearance_header'

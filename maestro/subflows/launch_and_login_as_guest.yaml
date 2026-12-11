@@ -1,0 +1,29 @@
+appId: com.example.rnexpotemplate.dev
+---
+# Shared precondition for journeys 2-5 (journey 1 completed).
+- launchApp:
+    clearState: true
+
+- extendedWaitUntil:
+    visible: 'Welcome Back!'
+    timeout: 20000
+
+- scrollUntilVisible:
+    element:
+      id: 'login_guest'
+    direction: DOWN
+    timeout: 10000
+
+- tapOn:
+    id: 'login_guest'
+
+- extendedWaitUntil:
+    visible:
+      id: 'home_welcome_card'
+    timeout: 15000
+
+# Wait for the snackbar to go away, so it does not cover the tab bar.
+- extendedWaitUntil:
+    notVisible: 'Welcome dinkar1708!'
+    timeout: 5000
+    optional: true

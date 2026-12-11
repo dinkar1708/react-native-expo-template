@@ -1,0 +1,7 @@
+appId: com.example.rnexpotemplate.dev
+---
+# Back on the Home tab, after returning from a feature screen.
+- extendedWaitUntil:
+    visible:
+      id: 'home_welcome_card'
+    timeout: 10000

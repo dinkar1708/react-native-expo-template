@@ -1,0 +1,25 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "dev": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "env": { "APP_VARIANT": "dev" }
+    },
+    "mock": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "env": { "APP_VARIANT": "mock" }
+    },
+    "prod": {
+      "autoIncrement": true,
+      "env": { "APP_VARIANT": "prod" }
+    }
+  },
+  "submit": {
+    "prod": {}
+  }
+}

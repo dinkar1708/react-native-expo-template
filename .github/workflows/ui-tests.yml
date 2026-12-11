@@ -1,0 +1,181 @@
+name: UI tests
+
+# Native UI journeys: Android UI Automator (scripts/run-android-ui-tests.sh) on an emulator and
+# iOS XCUITest (scripts/run-ios-ui-tests.sh) on a simulator. Both use the mock variant, which falls
+# back to .env.example, so no secrets are needed. Results are uploaded from ui-test-output/.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ui-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-ui-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      APP_VARIANT: mock
+      API_LEVEL: 34
+      ANDROID_SERIAL: emulator-5554
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      # android/ is generated, so the Gradle cache is keyed on the JS dependencies and config.
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('package-lock.json', 'app.config.ts', 'app.json', 'plugins/**') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Build before the emulator starts (about 6 minutes on a cold cache). The test script
+      # then finds android/ with the tests and Gradle has nothing left to do.
+      - name: Generate android/ and build the app and test APKs
+        run: |
+          npx expo prebuild --platform android --clean --no-install
+          cd android
+          ./gradlew --no-daemon -PreactNativeArchitectures=x86_64 \
+            :app:assembleDebug :app:assembleDebugAndroidTest
+
+      - name: Run the UI journeys on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: npm run test:ui:android
+
+      - name: Copy the Metro log
+        if: always()
+        run: |
+          mkdir -p ui-test-output
+          cp /tmp/rn-expo-template-metro.log ui-test-output/ 2>/dev/null || true
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-ui-test-output
+          path: ui-test-output/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  ios-ui-tests:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      APP_VARIANT: mock
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The latest stable Xcode on the image ships iOS simulator runtimes newer than 16.4.
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # add_ui_test_target.rb needs the xcodeproj gem in the Ruby that is on PATH.
+      - name: Install CocoaPods and xcodeproj
+        run: |
+          command -v pod > /dev/null || gem install cocoapods --no-document
+          gem install xcodeproj --no-document
+          pod --version
+          ruby -e 'require "xcodeproj"; puts "xcodeproj #{Xcodeproj::VERSION}"'
+
+      # ios/ is generated without installing the Pods, so the Pods folder can come from the cache.
+      - name: Generate ios/
+        run: npx expo prebuild --platform ios --clean --no-install
+
+      - name: Cache Pods
+        uses: actions/cache@v4
+        with:
+          path: |
+            ios/Pods
+            ~/Library/Caches/CocoaPods
+          key: pods-${{ runner.os }}-${{ hashFiles('package-lock.json', 'app.config.ts', 'app.json', 'ios/Podfile') }}
+          restore-keys: pods-${{ runner.os }}-
+
+      - name: Install Pods
+        working-directory: ios
+        run: pod install
+
+      - name: Boot a simulator
+        run: |
+          # Newest iOS runtime first, then its first available iPhone.
+          UDID=$(xcrun simctl list devices available -j | jq -r '
+            .devices | to_entries
+            | map(select(.key | test("SimRuntime\\.iOS-")))
+            | sort_by(.key | capture("iOS-(?<major>[0-9]+)-(?<minor>[0-9]+)") | [(.major | tonumber), (.minor | tonumber)])
+            | reverse
+            | map(.value[] | select(.name | startswith("iPhone")))
+            | first | .udid')
+          [[ -n "$UDID" && "$UDID" != null ]] || { echo "No available iPhone simulator"; xcrun simctl list devices available; exit 1; }
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl list devices booted
+          echo "IOS_SIMULATOR_ID=$UDID" >> "$GITHUB_ENV"
+
+      - name: Run the UI journeys
+        run: scripts/run-ios-ui-tests.sh
+
+      - name: Copy the Metro log
+        if: always()
+        run: |
+          mkdir -p ui-test-output
+          cp /tmp/rn-expo-template-metro.log ui-test-output/ 2>/dev/null || true
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ui-test-output
+          path: ui-test-output/
+          if-no-files-found: ignore
+          retention-days: 14

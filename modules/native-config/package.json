@@ -1,0 +1,8 @@
+{
+  "name": "native-config",
+  "version": "1.0.0",
+  "description": "Local Expo module: passes build-time configuration (for example a maps API key) to native code.",
+  "license": "MIT",
+  "author": "rn-expo-template",
+  "homepage": "https://github.com/dinkar1708/rn-expo-template"
+}

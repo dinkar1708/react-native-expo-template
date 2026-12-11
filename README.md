@@ -1,0 +1,70 @@
+# RN Expo Template
+
+A React Native + Expo starter app. It follows the structure of the
+[flutter_riverpod_template](https://github.com/dinkar1708/flutter_riverpod_template): same folders,
+screens, flavors and test journeys.
+
+- Expo SDK 58, React Native 0.88, React 19, TypeScript (strict)
+- Expo Router, development builds, a local Expo module (Swift + Kotlin)
+- Zustand (client state), TanStack Query (server state), axios with auth and error interceptors
+- Three flavors: `dev`, `mock` (offline data) and `prod`
+- Jest tests, native UI tests (UI Automator, XCUITest) in CI, Maestro and Appium journeys
+
+## Quick start
+
+```bash
+nvm use 22
+npm install
+cp .env.example .env.dev        # and .env.prod for release builds
+
+npm run ios:mock                # or android:mock: offline data, no setup needed
+npm run ios                     # or android: real GitHub API
+```
+
+The first run builds the native app (a development build, not Expo Go). After that, `npm start`
+is enough for JS changes. `android/` and `ios/` are generated and not in git: change native
+settings in `app.config.ts` or a config plugin.
+
+## Flavors
+
+| Command                             | Flavor | Data              | App id                           |
+| ----------------------------------- | ------ | ----------------- | -------------------------------- |
+| `npm run ios` / `android`           | dev    | real API          | `com.example.rnexpotemplate.dev` |
+| `npm run ios:mock` / `android:mock` | mock   | hard-coded        | `com.example.rnexpotemplate.dev` |
+| `npm run ios:prod` / `android:prod` | prod   | real API, release | `com.example.rnexpotemplate`     |
+
+## Scripts
+
+| Script                        | What it does                                              |
+| ----------------------------- | --------------------------------------------------------- |
+| `npm run typecheck`           | TypeScript check                                          |
+| `npm run lint`                | ESLint                                                    |
+| `npm test`                    | Jest unit and screen tests                                |
+| `npm run test:ui:android`     | Android UI tests on the connected emulator or device      |
+| `scripts/run-ios-ui-tests.sh` | iOS UI tests on the booted simulator (`IOS_SIMULATOR_ID`) |
+| `npm run e2e`                 | Maestro journeys                                          |
+| `npm run format`              | Prettier                                                  |
+
+## Project structure
+
+```
+src/
+├── app/        Expo Router routes
+├── core/       config, DI, native bridge, utils
+├── data/       API client, repositories (real + mock), secure storage
+├── feature/    one folder per screen
+├── main/       flavor entry points
+└── samples/    training examples
+modules/        local Expo module
+ui-tests/       native UI tests (Android, iOS)
+maestro/  appium/  test/  docs/
+```
+
+## Docs
+
+- [Documentation index](docs/README.md): setup, architecture, testing, journeys
+- [References](docs/REFERENCES.md): official docs for every tool used
+
+## License
+
+[MIT](LICENSE)
